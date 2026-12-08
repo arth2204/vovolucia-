@@ -1,0 +1,1 @@
+import{r}from'./bk-index-g7hxtTS5.js';r({'section':'starSection'});

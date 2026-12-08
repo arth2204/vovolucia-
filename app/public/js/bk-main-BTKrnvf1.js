@@ -1,0 +1,1 @@
+import{r as O}from'./bk-index-g7hxtTS5.js';O({'section':'main'});

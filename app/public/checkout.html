@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finalizar compra - Vovó Lúcia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f4;font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#222}
+header{background:#fff;border-bottom:1px solid #eee;height:72px;display:flex;align-items:center;justify-content:center;position:relative}
+header img{height:48px}
+.secure{position:absolute;right:max(16px,calc(50% - 400px));font-size:10px;font-weight:700;line-height:1.1;display:flex;gap:6px;align-items:center;text-transform:uppercase}
+.secure small{display:block;font-weight:400}
+.banner{background:#b0000d;background:linear-gradient(90deg,#8e0010,#c4101c 50%,#8e0010);color:#fff;text-align:center;padding:22px 12px;font-weight:800;font-size:22px;letter-spacing:.2px;margin-top:22px}
+.banner span{font-weight:500;font-size:14px;display:block;margin-top:4px;opacity:.95}
+.wrap{max-width:460px;margin:0 auto;padding:0 12px 40px}
+.sum{display:flex;justify-content:space-between;align-items:center;padding:18px 4px 12px;font-size:13px;font-weight:700;cursor:pointer;user-select:none}
+.sum b{font-size:15px}
+.sumbox{display:none;background:#fff;border-radius:8px;padding:14px;margin-bottom:12px;font-size:13px}
+.sumbox.open{display:block}
+.item{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.item img{width:64px;height:64px;border-radius:6px;object-fit:cover;border:1px solid #eee}
+.row{display:flex;justify-content:space-between;padding:3px 0}
+.row.total{font-weight:800;font-size:15px;border-top:1px solid #eee;margin-top:6px;padding-top:8px}
+.green{color:#0a9b52}
+.card{background:#fff;border:1.5px solid #cf5a3f;border-radius:6px;padding:20px 22px}
+.alert{background:#fcefe1;color:#7a1010;font-weight:700;font-size:13px;text-align:center;padding:10px;border-radius:6px;margin-bottom:14px}
+.coupon{color:#0a9b52;font-size:13px;margin-bottom:18px;display:flex;gap:6px;align-items:center}
+h2{margin:0;font-size:19px}
+.steprow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.steprow small{color:#888;font-size:12px}
+.sub{color:#444;font-size:14px;margin:6px 0 14px;font-weight:500}
+.f{margin-bottom:14px}
+.f input,.f select{width:100%;height:48px;border:1px solid #cfcfcf;border-radius:6px;padding:0 14px;font-size:15px;font-family:inherit;background:#fff}
+.f input:focus,.f select:focus{outline:none;border-color:#0a9b52;box-shadow:0 0 0 2px rgba(10,155,82,.18)}
+.f.err input,.f.err select{border-color:#d33}
+.f small{display:block;color:#888;font-size:11.5px;margin:4px 2px 0}
+.f.err small{color:#d33}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pixbox{background:#f4f4f4;border:1px solid #e6e6e6;border-radius:6px;padding:12px;text-align:center;font-size:13px;margin-bottom:14px}
+.btn{width:100%;height:52px;border:0;border-radius:8px;background:#00a85a;color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 14px rgba(0,168,90,.28);font-family:inherit}
+.btn:disabled{opacity:.6;cursor:wait}
+.back{background:none;border:0;color:#555;font-size:13px;margin-top:12px;cursor:pointer;text-decoration:underline;display:block;margin-inline:auto;font-family:inherit}
+.legal{text-align:center;font-size:11.5px;color:#888;margin-top:12px}
+.hide{display:none}
+.pm{display:flex;gap:10px;margin-bottom:14px}
+.pm label{flex:1;border:1.5px solid #d5d5d5;border-radius:8px;padding:12px;text-align:center;font-weight:700;font-size:14px;cursor:pointer}
+.pm input{display:none}
+.pm input:checked+span{color:#0a9b52}
+.pm label:has(input:checked){border-color:#00a85a;background:#f0fbf5}
+.pixres{text-align:center}
+.pixres img{width:210px;height:210px}
+.code{word-break:break-all;background:#f4f4f4;border-radius:6px;padding:10px;font-size:12px;margin:10px 0;text-align:left}
+.testbar{background:#fff3cd;color:#664d03;font-size:12px;text-align:center;padding:6px}
+.msg{color:#d33;font-size:13px;margin:0 0 12px;text-align:center}
+.ok{text-align:center;padding:10px 0}
+.ok .check{font-size:46px}
+.sug{position:absolute;left:0;right:0;top:50px;z-index:20;margin:0;padding:4px 0;list-style:none;background:#fff;border:1px solid #cfcfcf;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.14);overflow:hidden}
+.sug li{padding:13px 14px;font-size:15px;cursor:pointer;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug li b{color:#111;font-weight:600}
+.sug li:hover,.sug li.on{background:#f0fbf5}
+.sug li.on b{color:#0a7c42}
+</style>
+</head>
+<body>
+<div id="testbar" class="testbar hide">MODO TESTE: nenhum pagamento real é feito. Configure o Mercado Pago para vender de verdade.</div>
+<header>
+  <img src="/images/Vovo_Lucia_com_Gorro_Natalino_1.png" alt="Vovó Lúcia">
+  <div class="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div>Pagamento<small>100% seguro</small></div></div>
+</header>
+<div class="banner">Natal da Vovó Lúcia — Frete grátis • Compra segura<span>Peça hoje e receba antes do Natal</span></div>
+
+<div class="wrap">
+  <div class="sum" id="sumToggle"><span>Resumo (<span id="qtyN">1</span>)</span><b><span id="sumTotal"></span> &rsaquo;</b></div>
+  <div class="sumbox" id="sumBox">
+    <div class="item"><img id="pImg" alt=""><div><div id="pTitle" style="font-weight:600"></div><div id="pVar" style="color:#777;font-size:12px"></div></div></div>
+    <div class="row"><span>Subtotal</span><span id="rSub"></span></div>
+    <div class="row green"><span id="rCoupLabel"></span><span id="rCoup"></span></div>
+    <div class="row green hide" id="rPixRow"><span>Desconto Pix</span><span id="rPix"></span></div>
+    <div class="row"><span>Frete</span><span class="green">Grátis</span></div>
+    <div class="row total"><span>Total</span><span id="rTotal"></span></div>
+  </div>
+
+  <div class="card">
+    <!-- PASSO 1 -->
+    <form id="s1" novalidate>
+      <div class="alert">🎄 Natal chegando: peça hoje e receba antes</div>
+      <div class="coupon">🎟 <span id="coupTxt"></span></div>
+      <div class="steprow"><h2>Identificação</h2><small>Passo 1 de 3</small></div>
+      <div class="sub">Rápido, fácil e seguro.</div>
+      <div class="f" data-k="name"><input name="name" placeholder="Nome completo" autocomplete="name"><small></small></div>
+      <div class="f" data-k="email" style="position:relative"><input name="email" type="email" placeholder="E-mail" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" aria-autocomplete="list" aria-controls="emailSug"><ul class="sug hide" id="emailSug" role="listbox"></ul><small>Enviamos o código de rastreio para este e-mail.</small></div>
+      <div class="f" data-k="phone"><input name="phone" inputmode="tel" placeholder="WhatsApp/Celular" autocomplete="tel"><small>Para avisos do seu pedido.</small></div>
+      <div class="f" data-k="cpf"><input name="cpf" inputmode="numeric" placeholder="CPF" autocomplete="off"><small>Exigido para a nota fiscal e o pagamento.</small></div>
+      <div class="pixbox">Você ganhou <b class="green"><span id="pixPct"></span>% de desconto</b> pagando com Pix</div>
+      <button class="btn" type="submit">Ir para Entrega →</button>
+      <div class="legal">Ao prosseguir com a compra, você concorda com as <b>Políticas de Privacidade</b></div>
+    </form>
+
+    <!-- PASSO 2 -->
+    <form id="s2" class="hide" novalidate>
+      <div class="steprow"><h2>Entrega</h2><small>Passo 2 de 3</small></div>
+      <div class="sub">Frete grátis para todo o Brasil.</div>
+      <div class="f" data-k="cep"><input name="cep" inputmode="numeric" placeholder="CEP" autocomplete="postal-code"><small>Preenchemos o endereço para você.</small></div>
+      <div class="f" data-k="street"><input name="street" placeholder="Rua / Avenida" autocomplete="address-line1"><small></small></div>
+      <div class="two">
+        <div class="f" data-k="number"><input name="number" placeholder="Número"><small></small></div>
+        <div class="f" data-k="complement"><input name="complement" placeholder="Complemento"><small></small></div>
+      </div>
+      <div class="f" data-k="district"><input name="district" placeholder="Bairro"><small></small></div>
+      <div class="two">
+        <div class="f" data-k="city"><input name="city" placeholder="Cidade"><small></small></div>
+        <div class="f" data-k="state"><input name="state" maxlength="2" placeholder="UF" style="text-transform:uppercase"><small></small></div>
+      </div>
+      <button class="btn" type="submit">Ir para Pagamento →</button>
+      <button class="back" type="button" data-back="s1">Voltar</button>
+    </form>
+
+    <!-- PASSO 3 -->
+    <form id="s3" class="hide" novalidate>
+      <div class="steprow"><h2>Pagamento</h2><small>Passo 3 de 3</small></div>
+      <div class="pm">
+        <label><input type="radio" name="method" value="pix" checked><span>Pix<br><small class="green" id="pixTag"></small></span></label>
+        <label><input type="radio" name="method" value="card"><span>Cartão<br><small style="font-weight:500;color:#777">até 12x</small></span></label>
+      </div>
+      <div id="cardBox" class="hide">
+        <div class="f" data-k="cnum"><input id="cnum" inputmode="numeric" placeholder="Número do cartão" autocomplete="cc-number"><small></small></div>
+        <div class="f" data-k="cname"><input id="cname" placeholder="Nome impresso no cartão" autocomplete="cc-name"><small></small></div>
+        <div class="two">
+          <div class="f" data-k="cexp"><input id="cexp" inputmode="numeric" placeholder="MM/AA" autocomplete="cc-exp"><small></small></div>
+          <div class="f" data-k="ccvv"><input id="ccvv" inputmode="numeric" placeholder="CVV" autocomplete="cc-csc"><small></small></div>
+        </div>
+        <div class="f"><select id="inst"></select></div>
+      </div>
+      <p class="msg hide" id="payMsg"></p>
+      <button class="btn" id="payBtn" type="submit">Finalizar compra</button>
+      <button class="back" type="button" data-back="s2">Voltar</button>
+    </form>
+
+    <!-- PIX / SUCESSO -->
+    <div id="pixRes" class="hide pixres">
+      <h2>Pague com Pix</h2>
+      <p class="sub">Abra o app do seu banco, escolha Pix e leia o QR Code ou use o código copia e cola.</p>
+      <img id="qrImg" class="hide" alt="QR Code Pix">
+      <div class="code" id="pixCode"></div>
+      <button class="btn" id="copyBtn" type="button">Copiar código Pix</button>
+      <p class="sub" id="pixWait">Aguardando pagamento…</p>
+      <button class="back hide" id="simBtn" type="button">(modo teste) simular pagamento aprovado</button>
+    </div>
+    <div id="done" class="hide ok">
+      <div class="check">✅</div>
+      <h2>Pedido confirmado!</h2>
+      <p class="sub">Pedido <b id="doneId"></b>. Enviamos os detalhes e o rastreio para <b id="doneMail"></b>.</p>
+      <p class="sub">Frete grátis · Entrega em todo o Brasil</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var money = function (c) { return (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
+  var cfg, state = { qty: 1, method: 'pix', data: { customer: {}, address: {} }, price: null, orderId: null };
+  var q = parseInt(new URLSearchParams(location.search).get('qty'), 10);
+  state.qty = q > 0 ? q : 1;
+
+  function show(id) { ['s1', 's2', 's3', 'pixRes', 'done'].forEach(function (x) { $('#' + x).classList.toggle('hide', x !== id); }); window.scrollTo(0, 0); }
+  function err(form, errs) {
+    form.querySelectorAll('.f').forEach(function (f) {
+      var k = f.dataset.k, s = f.querySelector('small');
+      if (!k) return;
+      if (errs[k]) { f.classList.add('err'); s.dataset.old = s.dataset.old || s.textContent; s.textContent = errs[k]; }
+      else { f.classList.remove('err'); if (s.dataset.old !== undefined) s.textContent = s.dataset.old; }
+    });
+  }
+  function mask(el, fn) { el.addEventListener('input', function () { el.value = fn(el.value); }); }
+  var d = function (s) { return s.replace(/\D/g, ''); };
+  mask($('[name=phone]'), function (v) { v = d(v).slice(0, 11); return v.length > 10 ? v.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3') : v.replace(/(\d{2})(\d{0,4})(\d{0,4})/, '($1) $2-$3').replace(/[-\s(]+$/, ''); });
+  mask($('[name=cpf]'), function (v) { v = d(v).slice(0, 11); return v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); });
+  mask($('[name=cep]'), function (v) { v = d(v).slice(0, 8); return v.length > 5 ? v.slice(0, 5) + '-' + v.slice(5) : v; });
+  mask($('#cnum'), function (v) { return d(v).slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '); });
+  mask($('#cexp'), function (v) { v = d(v).slice(0, 4); return v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v; });
+  mask($('#ccvv'), function (v) { return d(v).slice(0, 4); });
+
+  function cpfOk(c) { c = d(c); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false; for (var t = 9; t < 11; t++) { var s = 0; for (var i = 0; i < t; i++) s += +c[i] * (t + 1 - i); if (((s * 10) % 11) % 10 !== +c[t]) return false; } return true; }
+
+  function readForm(f) { var o = {}; f.querySelectorAll('input[name],select[name]').forEach(function (i) { if (i.type !== 'radio') o[i.name] = i.value.trim(); }); return o; }
+
+  function refreshPricing() {
+    return fetch('/api/pricing', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qty: state.qty }) })
+      .then(function (r) { return r.json(); }).then(function (p) { state.price = p; paint(); });
+  }
+  function paint() {
+    var p = state.price[state.method];
+    $('#qtyN').textContent = state.qty;
+    $('#sumTotal').textContent = money(state.method === 'pix' || !$('#s3').classList.contains('hide') ? p.total : state.price.card.total);
+    $('#rSub').textContent = money(p.subtotal);
+    $('#rCoup').textContent = '- ' + money(p.coupon);
+    $('#rPixRow').classList.toggle('hide', !p.pix);
+    $('#rPix').textContent = '- ' + money(p.pix);
+    $('#rTotal').textContent = money(p.total);
+    $('#pixTag').textContent = money(state.price.pix.total);
+    var sel = $('#inst'), cur = sel.value; sel.innerHTML = '';
+    var tot = state.price.card.total;
+    for (var n = 1; n <= 12; n++) { var o = document.createElement('option'); o.value = n; o.textContent = n + 'x de ' + money(Math.ceil(tot / n)) + (n === 1 ? ' sem juros' : ' sem juros'); sel.appendChild(o); }
+    if (cur) sel.value = cur;
+  }
+
+  $('#sumToggle').onclick = function () { $('#sumBox').classList.toggle('open'); };
+  document.querySelectorAll('[data-back]').forEach(function (b) { b.onclick = function () { show(b.dataset.back); }; });
+
+  // sugestões de e-mail (gmail, hotmail...) ao digitar
+  (function () {
+    var DOMAINS = ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com.br', 'icloud.com', 'live.com', 'uol.com.br', 'bol.com.br'];
+    var input = $('[name=email]'), box = $('#emailSug'), items = [], idx = -1;
+    function hide() { box.classList.add('hide'); box.innerHTML = ''; items = []; idx = -1; }
+    function mark(i) {
+      idx = i;
+      Array.prototype.forEach.call(box.children, function (li, k) { li.classList.toggle('on', k === i); });
+    }
+    function pick(value) {
+      input.value = value; hide();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      var next = $('[name=phone]'); if (next) next.focus();
+    }
+    function render() {
+      var v = input.value.trim().replace(/\s+/g, '');
+      var at = v.indexOf('@'), user = at < 0 ? v : v.slice(0, at), typed = at < 0 ? '' : v.slice(at + 1).toLowerCase();
+      if (!user || v.indexOf('@') !== v.lastIndexOf('@')) return hide();
+      items = DOMAINS.filter(function (d) { return d.indexOf(typed) === 0 && d !== typed; }).slice(0, 6);
+      if (!items.length) return hide();
+      box.innerHTML = '';
+      items.forEach(function (d, k) {
+        var li = document.createElement('li');
+        li.setAttribute('role', 'option');
+        var b = document.createElement('b'); b.textContent = user;
+        li.appendChild(b); li.appendChild(document.createTextNode('@' + d));
+        // mousedown/touchstart: pega antes do campo perder o foco
+        li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(user + '@' + d); });
+        li.addEventListener('touchstart', function (e) { e.preventDefault(); pick(user + '@' + d); }, { passive: false });
+        box.appendChild(li);
+      });
+      idx = -1; box.classList.remove('hide');
+    }
+    input.addEventListener('input', render);
+    input.addEventListener('focus', render);
+    input.addEventListener('blur', function () { setTimeout(hide, 120); });
+    input.addEventListener('keydown', function (e) {
+      if (box.classList.contains('hide') || !items.length) return;
+      var user = input.value.trim().split('@')[0];
+      if (e.key === 'ArrowDown') { e.preventDefault(); mark((idx + 1) % items.length); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); mark((idx - 1 + items.length) % items.length); }
+      else if (e.key === 'Enter' && idx >= 0) { e.preventDefault(); pick(user + '@' + items[idx]); }
+      else if (e.key === 'Escape') hide();
+    });
+  })();
+
+  $('#s1').addEventListener('submit', function (e) {
+    e.preventDefault(); var v = readForm(this), er = {};
+    if (v.name.split(/\s+/).filter(Boolean).length < 2) er.name = 'Informe nome e sobrenome';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) er.email = 'E-mail inválido';
+    if ([10, 11].indexOf(d(v.phone).length) < 0) er.phone = 'Telefone inválido';
+    if (!cpfOk(v.cpf)) er.cpf = 'CPF inválido';
+    err(this, er); if (Object.keys(er).length) return;
+    state.data.customer = v; show('s2');
+  });
+
+  var cepEl = $('[name=cep]');
+  cepEl.addEventListener('input', function () {
+    var c = d(cepEl.value); if (c.length !== 8) return;
+    fetch('https://viacep.com.br/ws/' + c + '/json/').then(function (r) { return r.json(); }).then(function (j) {
+      if (j.erro) return;
+      var f = $('#s2'); f.street.value = j.logradouro || f.street.value; f.district.value = j.bairro || f.district.value;
+      f.city.value = j.localidade || f.city.value; f.state.value = j.uf || f.state.value; f.number.focus();
+    }).catch(function () {});
+  });
+
+  $('#s2').addEventListener('submit', function (e) {
+    e.preventDefault(); var v = readForm(this), er = {};
+    if (d(v.cep).length !== 8) er.cep = 'CEP inválido';
+    ['street', 'number', 'district', 'city'].forEach(function (k) { if (!v[k]) er[k] = 'Obrigatório'; });
+    if (!/^[A-Za-z]{2}$/.test(v.state)) er.state = 'UF inválida';
+    err(this, er); if (Object.keys(er).length) return;
+    state.data.address = v; show('s3'); paint();
+  });
+
+  document.querySelectorAll('[name=method]').forEach(function (r) {
+    r.onchange = function () { state.method = r.value; $('#cardBox').classList.toggle('hide', r.value !== 'card'); paint(); };
+  });
+
+  // Mercado Pago (cartão em modo real)
+  var mpInst = null;
+  function loadMp() {
+    return new Promise(function (ok, no) {
+      if (mpInst) return ok(mpInst);
+      var s = document.createElement('script'); s.src = 'https://sdk.mercadopago.com/js/v2';
+      s.onload = function () { mpInst = new window.MercadoPago(cfg.mpPublicKey, { locale: 'pt-BR' }); ok(mpInst); }; s.onerror = no;
+      document.head.appendChild(s);
+    });
+  }
+  function cardData() {
+    var er = {}, num = d($('#cnum').value), exp = $('#cexp').value.split('/');
+    if (num.length < 13) er.cnum = 'Número inválido';
+    if ($('#cname').value.trim().length < 3) er.cname = 'Informe o nome';
+    var mm = +exp[0], yy = +exp[1];
+    if (!(mm >= 1 && mm <= 12) || !(yy >= 0)) er.cexp = 'Validade inválida';
+    if (d($('#ccvv').value).length < 3) er.ccvv = 'CVV inválido';
+    err($('#s3'), er); return Object.keys(er).length ? null : { num: num, mm: exp[0], yy: exp[1] };
+  }
+  function msg(t) { var m = $('#payMsg'); m.textContent = t || ''; m.classList.toggle('hide', !t); }
+
+  function sendOrder(card) {
+    return fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ qty: state.qty, method: state.method, customer: state.data.customer, address: state.data.address, card: card }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Verifique os dados informados.'); return j; }); });
+  }
+
+  $('#s3').addEventListener('submit', function (e) {
+    e.preventDefault(); msg('');
+    var btn = $('#payBtn'); btn.disabled = true; btn.textContent = 'Processando…';
+    var p;
+    if (state.method === 'card') {
+      var c = cardData(); if (!c) { btn.disabled = false; btn.textContent = 'Finalizar compra'; return; }
+      if (cfg.live) {
+        p = loadMp().then(function (mp) {
+          return mp.getPaymentMethods({ bin: c.num.slice(0, 6) }).then(function (pm) {
+            var m = pm.results[0];
+            return mp.createCardToken({ cardNumber: c.num, cardholderName: $('#cname').value, cardExpirationMonth: c.mm,
+              cardExpirationYear: '20' + c.yy, securityCode: $('#ccvv').value, identificationType: 'CPF', identificationNumber: d(state.data.customer.cpf) })
+              .then(function (t) { return { token: t.id, payment_method_id: m.id, issuer_id: m.issuer && m.issuer.id, installments: $('#inst').value }; });
+          });
+        }).then(sendOrder);
+      } else p = sendOrder({});
+    } else p = sendOrder();
+    p.then(function (r) {
+      state.orderId = r.id;
+      if (r.pix) {
+        show('pixRes'); $('#pixCode').textContent = r.pix.code || '';
+        if (r.pix.qr) { $('#qrImg').src = 'data:image/png;base64,' + r.pix.qr; $('#qrImg').classList.remove('hide'); }
+        if (!cfg.live) $('#simBtn').classList.remove('hide');
+        poll();
+      } else if (r.status === 'paid') finish(); else { show('pixRes'); $('#pixWait').textContent = 'Pagamento em análise. Avisaremos por e-mail.'; }
+    }).catch(function (x) { msg(x.message || 'Erro ao processar. Tente novamente.'); })
+      .finally(function () { btn.disabled = false; btn.textContent = 'Finalizar compra'; });
+  });
+
+  function finish() { $('#doneId').textContent = state.orderId; $('#doneMail').textContent = state.data.customer.email; show('done'); }
+  function poll() {
+    var t = setInterval(function () {
+      fetch('/api/order/' + state.orderId).then(function (r) { return r.json(); }).then(function (s) { if (s.status === 'paid') { clearInterval(t); finish(); } }).catch(function () {});
+    }, 4000);
+  }
+  $('#copyBtn').onclick = function () { navigator.clipboard.writeText($('#pixCode').textContent).then(function () { $('#copyBtn').textContent = 'Código copiado ✔'; }); };
+  $('#simBtn').onclick = function () { fetch('/api/order/' + state.orderId + '/simulate-paid', { method: 'POST' }); };
+
+  fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
+    cfg = c;
+    $('#pImg').src = c.product.image; $('#pTitle').textContent = c.product.title; $('#pVar').textContent = c.product.variant;
+    $('#coupTxt').textContent = 'Cupom ' + c.coupon.code + ' adicionado';
+    $('#rCoupLabel').textContent = 'Cupom ' + c.coupon.code + ' (' + c.coupon.pct + '%)';
+    $('#pixPct').textContent = c.pixPct;
+    if (!c.live) $('#testbar').classList.remove('hide');
+    return refreshPricing();
+  });
+})();
+</script>
+</body>
+</html>

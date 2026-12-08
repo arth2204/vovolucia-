@@ -1,0 +1,75 @@
+/* Rodapé laranja, responsivo (mesmo laranja do botão de compra) */
+footer.shopify-section-group-footer-group { --ft: #d86030; --ft-dark: #b94d22; }
+footer.shopify-section-group-footer-group .section-background { background: var(--ft) !important; }
+footer.shopify-section-group-footer-group,
+footer.shopify-section-group-footer-group .section { background: var(--ft) !important; }
+footer.shopify-section-group-footer-group *:not(svg):not(path):not(img) { color: #fff; }
+footer.shopify-section-group-footer-group a { text-decoration: none; }
+footer.shopify-section-group-footer-group a:hover { text-decoration: underline; }
+footer.shopify-section-group-footer-group svg { fill: currentColor; }
+footer.shopify-section-group-footer-group { padding-block: 8px; }
+
+/* título "BAIXE NOSSO APLICATIVO" + selos lado a lado */
+footer #appBarFooter { text-align: center; padding: 28px 16px 8px; }
+footer #appBarFooter .menu__heading__default { display: block; font-weight: 700; letter-spacing: .06em; font-size: 13px; margin-bottom: 14px; }
+footer #appBarFooter > div { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+footer #appBarFooter a { display: inline-block; }
+footer #appBarFooter img, footer #appBarFooter svg { height: 44px; width: auto; max-width: 100%; }
+
+/* títulos das colunas */
+footer .menu__heading__default { font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: 13px; }
+footer .menu__details { border: 0; }
+footer .menu__list, footer .menu__details > div { line-height: 1.5; }
+footer .menu__details a, footer .menu__details p { font-size: 14px; opacity: .95; }
+
+/* botão do WhatsApp: branco com texto laranja */
+footer a[href*="whatsapp"] { background: #fff !important; border-radius: 10px !important; display: inline-flex !important; justify-content: center; text-align: center; padding: 10px 18px; font-weight: 700; }
+footer a[href*="whatsapp"], footer a[href*="whatsapp"] * { color: var(--ft-dark) !important; text-shadow: none !important; }
+footer a[href*="whatsapp"] { flex-direction: column; align-items: center; gap: 0; line-height: 1.25; text-shadow: none !important; }
+footer a[href*="whatsapp"] * { display: block; }
+
+/* formas de pagamento em "chips" brancos */
+footer [class*="payment"] svg, footer .list-payment__item svg { background: #fff; border-radius: 6px; fill: initial; }
+footer .list-payment, footer [class*="list-payment"] { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+
+/* sem ícones de redes sociais */
+footer .social-icons__wrapper, footer .footer-utilities__group--right { display: none !important; }
+
+/* direitos */
+footer .footer-utilities { border-top: 1px solid rgba(255, 255, 255, .28); margin-top: 18px; padding-top: 18px; padding-bottom: 20px; font-size: 12px; line-height: 1.5; opacity: .95; }
+footer .footer-utilities * { font-size: 12px; }
+
+/* ===== CELULAR ===== */
+@media (max-width: 749px) {
+  footer .group-block-content { display: block !important; padding: 0 16px; }
+  footer accordion-custom.menu { display: block; border-bottom: 1px solid rgba(255, 255, 255, .28); }
+  footer accordion-custom.menu:first-child { border-top: 1px solid rgba(255, 255, 255, .28); }
+  footer .menu__details summary { display: flex; align-items: center; justify-content: space-between; padding: 16px 2px; cursor: pointer; list-style: none; min-height: 48px; }
+  footer .menu__details summary::-webkit-details-marker { display: none; }
+  footer .menu__heading__default { display: none; }
+  footer .menu__heading__accordion { display: flex !important; width: 100%; align-items: center; justify-content: space-between; font-weight: 700; text-transform: uppercase; font-size: 13px; letter-spacing: .05em; }
+  footer .menu__details > div, footer .menu__details .details-content { padding: 0 2px 16px; }
+  footer .menu__details a { display: block; padding: 8px 0; }
+  footer .menu__heading__toggle { display: none !important; }
+  footer .menu__heading__accordion::after { content: "+"; font-size: 22px; font-weight: 400; line-height: 1; }
+  footer .menu__details[open] .menu__heading__accordion::after { content: "-"; }
+  footer a[href*="whatsapp"] { display: flex !important; width: 100%; margin-top: 8px; }
+  footer .footer-utilities { text-align: center; padding-inline: 16px; }
+  footer .footer-utilities__group { justify-content: center; text-align: center; width: 100%; }
+}
+@media (min-width: 750px) {
+  footer .group-block-content { gap: 32px; }
+}
+
+/* ===== Ajustes de espaçamento ===== */
+/* produto com um único kit: esconde o seletor repetido (o formulário já leva o kit certo) */
+variant-picker { display: none !important; }
+
+/* rodapé compacto: uma linha só, sem vazios */
+footer .spacing-style.layout-panel-flex.layout-panel-flex--column { gap: 0 !important; padding-top: 4px !important; padding-bottom: 8px !important; }
+footer .footer-utilities { border-top: 0 !important; margin-top: 0 !important; padding-top: 14px !important; padding-bottom: 14px !important; }
+footer #appBarFooter { margin-top: 0 !important; padding-top: 22px !important; padding-bottom: 4px !important; }
+@media (max-width: 749px) {
+  footer accordion-custom.menu:last-child { border-bottom: 1px solid rgba(255, 255, 255, .28); }
+  footer .footer-utilities { padding-top: 16px !important; }
+}

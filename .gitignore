@@ -1,0 +1,7 @@
+data/
+site/*
+!site/index.html
+app/orders.json
+*.log
+.env*
+node_modules/
