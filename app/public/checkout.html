@@ -63,7 +63,6 @@ h2{margin:0;font-size:19px}
 </style>
 <link rel="stylesheet" href="/lock-view.css"><script src="/lock-view.js"></script><script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script><script src="/track.js"></script><script src="/meta-pixel.js"></script><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2173751473282777&ev=PageView&noscript=1"/></noscript></head>
 <body>
-<div id="testbar" class="testbar hide">MODO TESTE: nenhum pagamento real é feito. Configure a chave da Veno para vender de verdade.</div>
 <header>
   <img src="/images/Vovo_Lucia_com_Gorro_Natalino_1.png" alt="Vovó Lúcia">
   <div class="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div>Pagamento<small>100% seguro</small></div></div>
@@ -364,7 +363,6 @@ h2{margin:0;font-size:19px}
     $('#coupTxt').textContent = 'Cupom ' + c.coupon.code + ' adicionado';
     $('#rCoupLabel').textContent = 'Cupom ' + c.coupon.code + ' (' + c.coupon.pct + '%)';
     $('#pixPct').textContent = c.pixPct;
-    if (!c.live) $('#testbar').classList.remove('hide');
     return refreshPricing();
   });
 })();
