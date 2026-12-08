@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(DIR, 'public');
-const ORDERS = path.join(DIR, 'orders.json');
+const ORDERS = process.env.VERCEL ? '/tmp/orders.json' : path.join(DIR, 'orders.json'); // Vercel: disco só em /tmp (temporário)
 const PORT = Number(process.env.PORT || 3000);
 const MP_TOKEN = process.env.MP_ACCESS_TOKEN || '';   // Mercado Pago (opcional)
 const MP_PUBLIC = process.env.MP_PUBLIC_KEY || '';
@@ -188,10 +188,11 @@ function serveFile(res, file) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+export const handler = async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
-    const p = decodeURIComponent(url.pathname);
+    let p = decodeURIComponent(url.pathname);
+    if (p === '/api/index') p = url.searchParams.get('p') || p; // rewrite da Vercel
 
     if (req.method === 'GET' && p === '/api/config')
       return send(res, 200, { product: PRODUCT, coupon: COUPON, pixPct: PIX_PCT, live: LIVE, mpPublicKey: MP_PUBLIC, maxQty: MAX_QTY });
@@ -221,6 +222,8 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     console.error(e.message); return send(res, 400, { error: 'Requisição inválida' });
   }
-});
+};
 
-server.listen(PORT, () => console.log(`Loja em http://localhost:${PORT}  |  pagamentos: ${LIVE ? 'MERCADO PAGO (real)' : 'MODO TESTE (simulado)'}`));
+if (!process.env.VERCEL) {
+  http.createServer(handler).listen(PORT, () => console.log(`Loja em http://localhost:${PORT}  |  pagamentos: ${LIVE ? 'MERCADO PAGO (real)' : 'MODO TESTE (simulado)'}`));
+}
