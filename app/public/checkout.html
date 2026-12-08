@@ -336,7 +336,7 @@ h2{margin:0;font-size:19px}
       } else p = sendOrder({});
     } else p = sendOrder();
     p.then(function (r) {
-      state.orderId = r.id;
+      state.orderId = r.id; state.ctx = r.ctx || '';
       if (r.redirect) { location.href = r.redirect; return; }
       if (r.pix) {
         show('pixRes'); $('#pixCode').textContent = r.pix.code || '';
@@ -351,7 +351,7 @@ h2{margin:0;font-size:19px}
   function finish() { $('#doneId').textContent = state.orderId; $('#doneMail').textContent = state.data.customer.email; show('done'); }
   function poll() {
     var t = setInterval(function () {
-      fetch('/api/order/' + state.orderId).then(function (r) { return r.json(); }).then(function (s) { if (s.status === 'paid') { clearInterval(t); finish(); } }).catch(function () {});
+      fetch('/api/order/' + state.orderId + (state.ctx ? '?c=' + encodeURIComponent(state.ctx) : '')).then(function (r) { return r.json(); }).then(function (s) { if (s.status === 'paid') { clearInterval(t); finish(); } }).catch(function () {});
     }, 4000);
   }
   $('#copyBtn').onclick = function () { navigator.clipboard.writeText($('#pixCode').textContent).then(function () { $('#copyBtn').textContent = 'Código copiado ✔'; }); };

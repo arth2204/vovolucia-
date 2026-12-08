@@ -12,20 +12,39 @@ const digits = (s) => String(s || '').replace(/\D/g, '');
 const norm = (s) => String(s || '').trim().toLowerCase();
 const hashed = (v) => (v ? [sha(v)] : undefined);
 
-// ---- contexto assinado (anti-adulteração) ----
+// ---- contexto criptografado (AES-256-GCM): ninguém lê nem adultera os dados do cliente na URL ----
 const secret = (key) => crypto.createHash('sha256').update('vl-ctx:' + key).digest();
 export function signCtx(ctx, key) {
-  const body = Buffer.from(JSON.stringify(ctx)).toString('base64url');
-  const sig = crypto.createHmac('sha256', secret(key)).update(body).digest('base64url').slice(0, 32);
-  return body + '.' + sig;
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', secret(key), iv);
+  const enc = Buffer.concat([c.update(JSON.stringify(ctx), 'utf8'), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64url');
 }
 export function readCtx(token, key) {
   try {
-    const [body, sig] = String(token || '').split('.');
-    const ok = crypto.createHmac('sha256', secret(key)).update(body).digest('base64url').slice(0, 32);
-    if (!sig || sig.length !== ok.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(ok))) return null;
-    return JSON.parse(Buffer.from(body, 'base64url').toString());
+    const raw = Buffer.from(String(token || ''), 'base64url');
+    const d = crypto.createDecipheriv('aes-256-gcm', secret(key), raw.subarray(0, 12));
+    d.setAuthTag(raw.subarray(12, 28));
+    return JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString('utf8'));
   } catch { return null; }
+}
+
+// ---- TrackerOrders: cria o pedido de rastreio (e-mail com o código) só depois de PAGO ----
+const TRACKER_URL = 'https://api.trackerorders.online/functions/v1/create-order';
+export async function trackerOrder({ id, amount, customer, address, items }) {
+  const key = (process.env.TRACKER_WEBHOOK_KEY || '').trim(), anon = (process.env.TRACKER_ANON_KEY || '').trim();
+  if (!key || !anon) return { skipped: 'sem TRACKER_WEBHOOK_KEY/TRACKER_ANON_KEY' };
+  const phone = digits(customer.phone);
+  const body = {
+    webhook_key: key, customer_name: customer.name, customer_email: customer.email,
+    customer_phone: phone ? '+' + (phone.startsWith('55') && phone.length > 11 ? phone : '55' + phone) : '',
+    customer_cpf: digits(customer.document || customer.cpf), customer_address: address,
+    order_items: JSON.stringify(items), total_value: Math.round(amount) / 100,
+    external_order_id: 'pix-veno-' + id,   // fixo: webhook e consulta usam o mesmo, sem pedido duplicado
+  };
+  const r = await post(TRACKER_URL, body, { authorization: 'Bearer ' + anon });
+  let j = {}; try { j = JSON.parse(r.body); } catch {}
+  return { ...r, ok: r.ok && j.success !== false, tracking_code: j.tracking_code, duplicate: j.duplicate, pending_credits: j.pending_credits };
 }
 
 export function clientInfo(req) {
