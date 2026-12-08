@@ -15,7 +15,7 @@ try { // .env local (não vai pro GitHub); na Vercel use Environment Variables
 const PUBLIC = path.join(DIR, 'public');
 const ORDERS = process.env.VERCEL ? '/tmp/orders.json' : path.join(DIR, 'orders.json'); // Vercel: disco só em /tmp (temporário)
 const PORT = Number(process.env.PORT || 3000);
-const VENO_KEY = process.env.VENO_API_KEY || '';   // Veno Payments (opcional; sem chave = modo teste)
+const VENO_KEY = (process.env.VENO_API_KEY || process.env.veno_api_key || '').trim();   // Veno Payments (opcional; sem chave = modo teste)
 const LIVE = !!VENO_KEY;
 const VENO = 'https://beta.venopayments.com';
 
