@@ -35,7 +35,7 @@
         { duration: 600, delay: 450, iterations: 2 });
     } catch (e) {}
   }
-  function checkout(form) { location.href = '/checkout?qty=' + qtyIn(form); }
+  function checkout(form) { location.href = '/checkout?qty=' + qtyIn(form) + '&v=' + (window.getOffer ? window.getOffer() : 'ext'); }
   function handleAdd(form) { if (isSticky(form)) goToMain(); else checkout(form); }
 
   // envio de formulário (inclui Enter)

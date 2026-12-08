@@ -48,6 +48,6 @@ h = h.split("Adicionar ao carrinho").join("Comprar agora");
 for (const [a, c] of [['29790','14990'],['297,90','149,90'],['297.90','149.90'],['"amount":297.9,','"amount":149.9,'],['\\"amount\\":297.9,','\\"amount\\":149.9,'],
   ['</svg>1%','</svg>50%'],['R$ 24,83','R$ 12,49']]) h = h.split(a).join(c);
 // tela fixa: sem zoom e sem rolagem lateral
-h = h.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">').replace('</head>', '<link rel="stylesheet" href="/lock-view.css"><script src="/lock-view.js"></script></head>');
+h = h.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">').replace('</head>', '<link rel="stylesheet" href="/lock-view.css"><script src="/lock-view.js"></script><script src="/offer-picker.js" defer></script></head>');
 fs.writeFileSync(f, h);
 console.log('antes', before, 'depois', h.length);

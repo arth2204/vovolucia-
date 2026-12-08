@@ -63,7 +63,7 @@ h2{margin:0;font-size:19px}
 </style>
 <link rel="stylesheet" href="/lock-view.css"><script src="/lock-view.js"></script></head>
 <body>
-<div id="testbar" class="testbar hide">MODO TESTE: nenhum pagamento real é feito. Configure o Mercado Pago para vender de verdade.</div>
+<div id="testbar" class="testbar hide">MODO TESTE: nenhum pagamento real é feito. Configure a chave da Veno para vender de verdade.</div>
 <header>
   <img src="/images/Vovo_Lucia_com_Gorro_Natalino_1.png" alt="Vovó Lúcia">
   <div class="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div>Pagamento<small>100% seguro</small></div></div>
@@ -164,6 +164,7 @@ h2{margin:0;font-size:19px}
   var cfg, state = { qty: 1, method: 'pix', data: { customer: {}, address: {} }, price: null, orderId: null };
   var q = parseInt(new URLSearchParams(location.search).get('qty'), 10);
   state.qty = q > 0 ? q : 1;
+  state.v = new URLSearchParams(location.search).get('v') === 'int' ? 'int' : 'ext';
 
   function show(id) { ['s1', 's2', 's3', 'pixRes', 'done'].forEach(function (x) { $('#' + x).classList.toggle('hide', x !== id); }); window.scrollTo(0, 0); }
   function err(form, errs) {
@@ -188,7 +189,7 @@ h2{margin:0;font-size:19px}
   function readForm(f) { var o = {}; f.querySelectorAll('input[name],select[name]').forEach(function (i) { if (i.type !== 'radio') o[i.name] = i.value.trim(); }); return o; }
 
   function refreshPricing() {
-    return fetch('/api/pricing', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qty: state.qty }) })
+    return fetch('/api/pricing', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qty: state.qty, v: state.v }) })
       .then(function (r) { return r.json(); }).then(function (p) { state.price = p; paint(); });
   }
   function paint() {
@@ -313,7 +314,7 @@ h2{margin:0;font-size:19px}
 
   function sendOrder(card) {
     return fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ qty: state.qty, method: state.method, customer: state.data.customer, address: state.data.address, card: card }) })
+      body: JSON.stringify({ qty: state.qty, v: state.v, method: state.method, customer: state.data.customer, address: state.data.address, card: card }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Verifique os dados informados.'); return j; }); });
   }
 
@@ -359,7 +360,7 @@ h2{margin:0;font-size:19px}
 
   fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
     cfg = c;
-    $('#pImg').src = c.product.image; $('#pTitle').textContent = c.product.title; $('#pVar').textContent = c.product.variant;
+    $('#pImg').src = c.product.image; $('#pTitle').textContent = c.product.title; $('#pVar').textContent = c.offers[state.v].variant;
     $('#coupTxt').textContent = 'Cupom ' + c.coupon.code + ' adicionado';
     $('#rCoupLabel').textContent = 'Cupom ' + c.coupon.code + ' (' + c.coupon.pct + '%)';
     $('#pixPct').textContent = c.pixPct;

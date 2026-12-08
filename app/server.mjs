@@ -27,12 +27,17 @@ const PRODUCT = {
   price: 14990, // centavos
   image: '/images/arvore-de-natal-da-vovo-lucia-18m-espiral-com-led-decoracao-completa-e-iluminacao-vovo-lucia-4565233_4.png',
 };
+const OFFERS = {
+  ext: { variant: 'Árvore para Área Externa', price: 14990 },
+  int: { variant: 'Árvore menor – Área Interna', price: 9990 },
+};
+const offer = (v) => OFFERS[v] ? v : 'ext';
 const COUPON = { code: 'VOVO20', pct: 20 };
 const PIX_PCT = 5;
 const MAX_QTY = 10;
 
-function pricing(qty, method) {
-  const subtotal = PRODUCT.price * qty;
+function pricing(qty, method, v) {
+  const subtotal = OFFERS[offer(v)].price * qty;
   const coupon = Math.round(subtotal * COUPON.pct / 100);
   let total = subtotal - coupon;
   const pix = method === 'pix' ? Math.round(total * PIX_PCT / 100) : 0;
@@ -105,15 +110,16 @@ async function createOrder(b) {
   const method = b.method === 'card' ? 'card' : 'pix';
   const errs = validate(b);
   if (Object.keys(errs).length) return { code: 422, body: { errors: errs } };
-  const p = pricing(qty, method);
+  const v = offer(b.v);
+  const p = pricing(qty, method, v);
   let id = 'VL' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(2).toString('hex').toUpperCase();
   const c = { name: str(b.customer.name), email: str(b.customer.email), cpf: digits(b.customer.cpf), phone: digits(b.customer.phone) };
   const a = Object.fromEntries(['cep', 'street', 'number', 'complement', 'district', 'city', 'state'].map((k) => [k, str(b.address[k], 100)]));
   const order = { id, createdAt: new Date().toISOString(), status: 'pending', method, qty, pricing: p, live: LIVE,
-    customer: c, address: a, product: { id: PRODUCT.id, title: PRODUCT.title } };
+    customer: c, address: a, product: { id: PRODUCT.id, title: PRODUCT.title, offer: v, variant: OFFERS[v].variant } };
   const customer = { name: c.name, email: c.email, document: c.cpf, phone: c.phone, address: (a.street + ', ' + a.number).slice(0, 100),
     city: a.city, state: a.state.toUpperCase(), zip_code: digits(a.cep) };
-  const products = [{ external_ref: PRODUCT.id, name: (PRODUCT.title.slice(0, 60) + (qty > 1 ? ' x' + qty : '')), price: p.total, quantity: 1 }];
+  const products = [{ external_ref: PRODUCT.id + '-' + v, name: ((v === 'int' ? 'Árvore menor Área Interna' : 'Árvore Natal Vovó Lúcia Área Externa') + (qty > 1 ? ' x' + qty : '')), price: p.total, quantity: 1 }];
   let out = {};
   if (LIVE) {
     try {
@@ -198,10 +204,10 @@ export const handler = async (req, res) => {
     if (p === '/api/index') p = url.searchParams.get('p') || p; // rewrite da Vercel
 
     if (req.method === 'GET' && p === '/api/config')
-      return send(res, 200, { product: PRODUCT, coupon: COUPON, pixPct: PIX_PCT, live: LIVE, venoKey: LIVE ? await publishableKey().catch(() => '') : '', maxQty: MAX_QTY });
+      return send(res, 200, { product: PRODUCT, coupon: COUPON, pixPct: PIX_PCT, offers: OFFERS, live: LIVE, venoKey: LIVE ? await publishableKey().catch(() => '') : '', maxQty: MAX_QTY });
     if (req.method === 'POST' && p === '/api/pricing') {
       const b = await readJson(req); const qty = Math.min(MAX_QTY, Math.max(1, parseInt(b.qty, 10) || 1));
-      return send(res, 200, { pix: pricing(qty, 'pix'), card: pricing(qty, 'card') });
+      return send(res, 200, { pix: pricing(qty, 'pix', b.v), card: pricing(qty, 'card', b.v) });
     }
     if (req.method === 'POST' && p === '/api/order') {
       const r = await createOrder(await readJson(req)); return send(res, r.code, r.body);
