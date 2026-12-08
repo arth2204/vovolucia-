@@ -89,3 +89,7 @@ footer #appBarFooter { margin-top: 0 !important; padding-top: 22px !important; p
 .o-price{flex:none;text-align:right;display:flex;flex-direction:column}
 .o-price s{font-size:11px;color:#999}
 .o-price b{font-size:16px;color:#d86030}
+.stock{display:flex;align-items:center;gap:8px;background:#fff1f0;border:1px solid #f3b9b3;color:#b3261e;border-radius:8px;padding:9px 12px;font-size:13.5px}
+.stock b{font-weight:800}
+.stock-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#e53935;animation:stockpulse 1.2s infinite}
+@keyframes stockpulse{0%{box-shadow:0 0 0 0 rgba(229,57,53,.6)}100%{box-shadow:0 0 0 9px rgba(229,57,53,0)}}

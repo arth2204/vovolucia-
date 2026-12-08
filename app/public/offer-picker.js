@@ -1,8 +1,8 @@
 // Escolha da oferta: Árvore Área Externa (R$ 149,90) ou Árvore menor Área Interna (R$ 99,90)
 (function () {
   var OFFERS = {
-    ext: { name: 'Árvore para Área Externa', sub: 'Tamanho completo 1,8m • resistente ao tempo', price: 14990, old: 29978 },
-    int: { name: 'Árvore menor – Área Interna', sub: 'Tamanho compacto • ideal para dentro de casa', price: 9990, old: 19980 }
+    ext: { name: 'Árvore para Área Externa', sub: 'Tamanho completo 1,8m • resistente ao tempo', price: 14990, old: 29978, stock: 7 },
+    int: { name: 'Árvore menor – Área Interna', sub: 'Tamanho compacto • ideal para dentro de casa', price: 9990, old: 19980, stock: 4 }
   };
   var cur = 'ext';
   var brl = function (c) { return 'R$ ' + (c / 100).toFixed(2).replace('.', ','); };
@@ -17,6 +17,9 @@
       if (t) t.nodeValue = Math.round((1 - o.price / o.old) * 100) + '%';
     });
     document.querySelectorAll('[id^="parcela-"]').forEach(function (e) { e.textContent = brl(Math.round(o.price / 12)); });
+    document.querySelectorAll('.stock-txt').forEach(function (e) {
+      e.innerHTML = 'Restam apenas <b>' + o.stock + ' unidade' + (o.stock > 1 ? 's' : '') + '</b> em estoque!';
+    });
     document.querySelectorAll('.offer-picker label').forEach(function (l) { l.classList.toggle('on', l.getAttribute('data-k') === cur); });
   }
 
@@ -28,7 +31,7 @@
         '<span class="o-dot"></span><span class="o-txt"><b>' + o.name + '</b><small>' + o.sub + '</small></span>' +
         '<span class="o-price"><s>' + brl(o.old) + '</s><b>' + brl(o.price) + '</b></span></label>';
     });
-    return h + '</div>';
+    return h + '<div class="stock"><span class="stock-dot"></span><span class="stock-txt"></span></div></div>';
   }
 
   function init() {
