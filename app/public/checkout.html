@@ -61,7 +61,7 @@ h2{margin:0;font-size:19px}
 .sug li:hover,.sug li.on{background:#f0fbf5}
 .sug li.on b{color:#0a7c42}
 </style>
-<link rel="stylesheet" href="/lock-view.css"><script src="/lock-view.js"></script></head>
+<link rel="stylesheet" href="/lock-view.css"><script src="/lock-view.js"></script><script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script><script src="/track.js"></script></head>
 <body>
 <div id="testbar" class="testbar hide">MODO TESTE: nenhum pagamento real é feito. Configure a chave da Veno para vender de verdade.</div>
 <header>
@@ -314,7 +314,7 @@ h2{margin:0;font-size:19px}
 
   function sendOrder(card) {
     return fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ qty: state.qty, v: state.v, method: state.method, customer: state.data.customer, address: state.data.address, card: card }) })
+      body: JSON.stringify({ qty: state.qty, v: state.v, utm: window.getTracking ? window.getTracking() : {}, method: state.method, customer: state.data.customer, address: state.data.address, card: card }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Verifique os dados informados.'); return j; }); });
   }
 

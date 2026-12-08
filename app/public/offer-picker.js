@@ -1,7 +1,7 @@
 // Escolha da oferta: Árvore Área Externa (R$ 149,90) ou Árvore menor Área Interna (R$ 99,90)
 (function () {
   var OFFERS = {
-    ext: { name: 'Árvore para Área Externa', sub: 'Tamanho completo 1,8m • resistente ao tempo', price: 14990, old: 29978, stock: 7 },
+    ext: { name: 'Árvore para Área Externa', sub: 'Tamanho completo 1,8m • resistente ao tempo', price: 14990, old: 29978, stock: 4 },
     int: { name: 'Árvore menor – Área Interna', sub: 'Tamanho compacto • ideal para dentro de casa', price: 9990, old: 19980, stock: 4 }
   };
   var cur = 'ext';

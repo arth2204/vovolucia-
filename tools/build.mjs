@@ -52,6 +52,6 @@ h = h.split('Código de rastreio em até 2 dias úteis').join('Entrega em até 5
 h = h.split('Você recebe o código de rastreio em até 2 dias úteis após a confirmação do pagamento. ').join('');
 h = h.split('leva de 3 a 7 dias úteis a partir da postagem').join('chega em até 5 dias úteis');
 // tela fixa: sem zoom e sem rolagem lateral
-h = h.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">').replace('</head>', '<link rel="stylesheet" href="/lock-view.css"><script src="/lock-view.js"></script><script src="/offer-picker.js" defer></script></head>');
+h = h.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">').replace('</head>', '<link rel="stylesheet" href="/lock-view.css"><script src="/lock-view.js"></script><script src="/offer-picker.js" defer></script><script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script><script src="/track.js"></script></head>');
 fs.writeFileSync(f, h);
 console.log('antes', before, 'depois', h.length);

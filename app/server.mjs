@@ -120,11 +120,15 @@ async function createOrder(b) {
   const customer = { name: c.name, email: c.email, document: c.cpf, phone: c.phone, address: (a.street + ', ' + a.number).slice(0, 100),
     city: a.city, state: a.state.toUpperCase(), zip_code: digits(a.cep) };
   const products = [{ external_ref: PRODUCT.id + '-' + v, name: ((v === 'int' ? 'Árvore menor Área Interna' : 'Árvore Natal Vovó Lúcia Área Externa') + (qty > 1 ? ' x' + qty : '')), price: p.total, quantity: 1 }];
+  const U = b.utm && typeof b.utm === 'object' ? b.utm : {};
+  const track = {};
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'src', 'sck']) if (U[k]) track[k] = str(U[k], 300);
+  order.tracking = Object.fromEntries(Object.entries(U).slice(0, 30).map(([k, v]) => [str(k, 40), str(v, 300)]));
   let out = {};
   if (LIVE) {
     try {
       if (method === 'pix') {
-        const r = await veno('POST', '/api/v1/pix', { amount: p.total, description: 'Pedido ' + id, external_id: id, payer: customer, products });
+        const r = await veno('POST', '/api/v1/pix', { amount: p.total, description: 'Pedido ' + id, external_id: id, payer: customer, products, ...track });
         id = order.id = r.id; order.gatewayId = r.id;
         order.pix = { code: r.pix_copy_paste || r.qr_code_image, qr: null };
         out = { pix: order.pix };
@@ -134,7 +138,7 @@ async function createOrder(b) {
         const inst = Math.min(12, Math.max(1, parseInt(k.installments, 10) || 1));
         const card = { token: k.token }; if (k.three_ds) card.three_ds = k.three_ds;
         const r = await veno('POST', '/api/v1/charges', { method: 'credit_card', amount: p.total, installments: inst, external_id: id,
-          description: 'Pedido ' + id, customer, card });
+          description: 'Pedido ' + id, customer, card, ...track });
         id = order.id = r.id; order.gatewayId = r.id;
         if (r.requires_action && r.three_ds && r.three_ds.redirect_url)
           return { code: 200, body: { id, status: 'pending', live: LIVE, total: p.total, redirect: r.three_ds.redirect_url } };
