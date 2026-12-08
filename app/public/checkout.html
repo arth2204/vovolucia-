@@ -131,6 +131,7 @@ h2{margin:0;font-size:19px}
           <div class="f" data-k="ccvv"><input id="ccvv" inputmode="numeric" placeholder="CVV" autocomplete="cc-csc"><small></small></div>
         </div>
         <div class="f"><select id="inst"></select></div>
+        <div id="v3dsMethod" style="display:none"></div><div id="v3dsChallenge"></div>
       </div>
       <p class="msg hide" id="payMsg"></p>
       <button class="btn" id="payBtn" type="submit">Finalizar compra</button>
@@ -288,13 +289,14 @@ h2{margin:0;font-size:19px}
     r.onchange = function () { state.method = r.value; $('#cardBox').classList.toggle('hide', r.value !== 'card'); paint(); };
   });
 
-  // Mercado Pago (cartão em modo real)
-  var mpInst = null;
-  function loadMp() {
+  // Veno (cartão em modo real): veno.js tokeniza e faz o 3DS no navegador
+  var venoInst = null;
+  function loadVeno() {
     return new Promise(function (ok, no) {
-      if (mpInst) return ok(mpInst);
-      var s = document.createElement('script'); s.src = 'https://sdk.mercadopago.com/js/v2';
-      s.onload = function () { mpInst = new window.MercadoPago(cfg.mpPublicKey, { locale: 'pt-BR' }); ok(mpInst); }; s.onerror = no;
+      if (venoInst) return ok(venoInst);
+      var s = document.createElement('script'); s.src = 'https://beta.venopayments.com/veno.js';
+      s.onload = function () { venoInst = window.Veno.create({ apiBase: 'https://beta.venopayments.com', publishableKey: cfg.venoKey }); ok(venoInst); };
+      s.onerror = function () { no(new Error('Não foi possível carregar o pagamento por cartão. Use Pix.')); };
       document.head.appendChild(s);
     });
   }
@@ -322,18 +324,20 @@ h2{margin:0;font-size:19px}
     if (state.method === 'card') {
       var c = cardData(); if (!c) { btn.disabled = false; btn.textContent = 'Finalizar compra'; return; }
       if (cfg.live) {
-        p = loadMp().then(function (mp) {
-          return mp.getPaymentMethods({ bin: c.num.slice(0, 6) }).then(function (pm) {
-            var m = pm.results[0];
-            return mp.createCardToken({ cardNumber: c.num, cardholderName: $('#cname').value, cardExpirationMonth: c.mm,
-              cardExpirationYear: '20' + c.yy, securityCode: $('#ccvv').value, identificationType: 'CPF', identificationNumber: d(state.data.customer.cpf) })
-              .then(function (t) { return { token: t.id, payment_method_id: m.id, issuer_id: m.issuer && m.issuer.id, installments: $('#inst').value }; });
-          });
-        }).then(sendOrder);
+        var cu = state.data.customer, ad = state.data.address, ph = d(cu.phone);
+        p = loadVeno().then(function (v) {
+          return v.authenticate({
+            card: { number: c.num, cvv: d($('#ccvv').value), exp_month: c.mm, exp_year: '20' + c.yy, holder_name: $('#cname').value.trim(), holder_document: d(cu.cpf),
+              billing_address: { line_1: [ad.number, ad.street, ad.district].join(', '), line_2: ad.complement || 'Sem complemento', zip_code: d(ad.cep), city: ad.city, state: ad.state.toUpperCase(), country: 'BR' } },
+            customer: { name: cu.name, email: cu.email, document: d(cu.cpf), phones: { mobile_phone: { country_code: '55', area_code: ph.slice(0, 2), number: ph.slice(2) } } },
+            amount: state.price.card.total, installments: +$('#inst').value,
+            containers: { method: $('#v3dsMethod'), challenge: $('#v3dsChallenge') } });
+        }).then(function (r) { return { token: r.token, three_ds: r.three_ds, installments: $('#inst').value }; }).then(sendOrder);
       } else p = sendOrder({});
     } else p = sendOrder();
     p.then(function (r) {
       state.orderId = r.id;
+      if (r.redirect) { location.href = r.redirect; return; }
       if (r.pix) {
         show('pixRes'); $('#pixCode').textContent = r.pix.code || '';
         if (r.pix.qr) { $('#qrImg').src = 'data:image/png;base64,' + r.pix.qr; $('#qrImg').classList.remove('hide'); }

@@ -6,12 +6,18 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
+try { // .env local (não vai pro GitHub); na Vercel use Environment Variables
+  for (const l of fs.readFileSync(path.join(DIR, '.env'), 'utf8').split(String.fromCharCode(10))) {
+    const i = l.indexOf('='); const k = l.slice(0, i).trim();
+    if (i > 0 && k && !(k in process.env)) process.env[k] = l.slice(i + 1).trim();
+  }
+} catch {}
 const PUBLIC = path.join(DIR, 'public');
 const ORDERS = process.env.VERCEL ? '/tmp/orders.json' : path.join(DIR, 'orders.json'); // Vercel: disco só em /tmp (temporário)
 const PORT = Number(process.env.PORT || 3000);
-const MP_TOKEN = process.env.MP_ACCESS_TOKEN || '';   // Mercado Pago (opcional)
-const MP_PUBLIC = process.env.MP_PUBLIC_KEY || '';
-const LIVE = !!MP_TOKEN;
+const VENO_KEY = process.env.VENO_API_KEY || '';   // Veno Payments (opcional; sem chave = modo teste)
+const LIVE = !!VENO_KEY;
+const VENO = 'https://beta.venopayments.com';
 
 // ---- produto único ----
 const PRODUCT = {
@@ -81,18 +87,18 @@ function validate(b) {
   return e;
 }
 
-// ---- Mercado Pago ----
-async function mp(method, url, body, idem) {
-  const r = await fetch('https://api.mercadopago.com' + url, {
-    method,
-    headers: { authorization: 'Bearer ' + MP_TOKEN, 'content-type': 'application/json',
-      ...(idem ? { 'X-Idempotency-Key': idem } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+// ---- Veno Payments ----
+async function veno(method, url, body) {
+  const r = await fetch(VENO + url, { method, headers: { authorization: 'Bearer ' + VENO_KEY, 'content-type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.message || 'Erro no gateway'), { status: r.status, detail: j });
+  if (!r.ok) throw Object.assign(new Error(j.error || j.message || 'Erro no gateway'), { status: r.status, detail: j });
   return j;
 }
+let pubKey = '';
+async function publishableKey() { if (!pubKey && LIVE) pubKey = (await veno('GET', '/api/v1/publishable-key')).publishable_key || ''; return pubKey; }
+const PAID = new Set(['paid', 'captured']), FAILED = new Set(['denied', 'cancelled', 'expired']);
+const UUID = /^[0-9a-f-]{36}$/i;
 
 async function createOrder(b) {
   const qty = Math.min(MAX_QTY, Math.max(1, parseInt(b.qty, 10) || 1));
@@ -100,40 +106,39 @@ async function createOrder(b) {
   const errs = validate(b);
   if (Object.keys(errs).length) return { code: 422, body: { errors: errs } };
   const p = pricing(qty, method);
-  const id = 'VL' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(2).toString('hex').toUpperCase();
-  const [first, ...rest] = str(b.customer.name).split(/\s+/);
-  const order = {
-    id, createdAt: new Date().toISOString(), status: 'pending', method, qty, pricing: p, live: LIVE,
-    customer: { name: str(b.customer.name), email: str(b.customer.email), cpf: digits(b.customer.cpf), phone: digits(b.customer.phone) },
-    address: Object.fromEntries(['cep', 'street', 'number', 'complement', 'district', 'city', 'state'].map((k) => [k, str(b.address[k], 100)])),
-    product: { id: PRODUCT.id, title: PRODUCT.title },
-  };
-  const payer = { email: order.customer.email, first_name: first, last_name: rest.join(' '),
-    identification: { type: 'CPF', number: order.customer.cpf } };
+  let id = 'VL' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(2).toString('hex').toUpperCase();
+  const c = { name: str(b.customer.name), email: str(b.customer.email), cpf: digits(b.customer.cpf), phone: digits(b.customer.phone) };
+  const a = Object.fromEntries(['cep', 'street', 'number', 'complement', 'district', 'city', 'state'].map((k) => [k, str(b.address[k], 100)]));
+  const order = { id, createdAt: new Date().toISOString(), status: 'pending', method, qty, pricing: p, live: LIVE,
+    customer: c, address: a, product: { id: PRODUCT.id, title: PRODUCT.title } };
+  const customer = { name: c.name, email: c.email, document: c.cpf, phone: c.phone, address: (a.street + ', ' + a.number).slice(0, 100),
+    city: a.city, state: a.state.toUpperCase(), zip_code: digits(a.cep) };
+  const products = [{ external_ref: PRODUCT.id, name: (PRODUCT.title.slice(0, 60) + (qty > 1 ? ' x' + qty : '')), price: p.total, quantity: 1 }];
   let out = {};
   if (LIVE) {
     try {
       if (method === 'pix') {
-        const pay = await mp('POST', '/v1/payments', { transaction_amount: p.total / 100, description: PRODUCT.title.slice(0, 200),
-          payment_method_id: 'pix', external_reference: id, payer }, id);
-        const t = pay.point_of_interaction?.transaction_data || {};
-        order.gatewayId = pay.id; order.pix = { code: t.qr_code, qr: t.qr_code_base64 };
+        const r = await veno('POST', '/api/v1/pix', { amount: p.total, description: 'Pedido ' + id, external_id: id, payer: customer, products });
+        id = order.id = r.id; order.gatewayId = r.id;
+        order.pix = { code: r.pix_copy_paste || r.qr_code_image, qr: null };
         out = { pix: order.pix };
       } else {
-        const c = b.card || {};
-        if (!c.token || !c.payment_method_id) return { code: 422, body: { error: 'Dados do cartão ausentes' } };
-        const inst = Math.min(12, Math.max(1, parseInt(c.installments, 10) || 1));
-        const pay = await mp('POST', '/v1/payments', { transaction_amount: p.total / 100, token: c.token, installments: inst,
-          payment_method_id: c.payment_method_id, issuer_id: c.issuer_id ? Number(c.issuer_id) : undefined,
-          description: PRODUCT.title.slice(0, 200), external_reference: id, payer }, id);
-        order.gatewayId = pay.id;
-        order.status = pay.status === 'approved' ? 'paid' : pay.status === 'rejected' ? 'failed' : 'pending';
-        if (order.status === 'failed') { const o = loadOrders(); o[id] = order; saveOrders(o);
-          return { code: 402, body: { error: 'Pagamento recusado pelo banco. Tente outro cartão ou use Pix.' } }; }
+        const k = b.card || {};
+        if (!k.token) return { code: 422, body: { error: 'Dados do cartão ausentes' } };
+        const inst = Math.min(12, Math.max(1, parseInt(k.installments, 10) || 1));
+        const card = { token: k.token }; if (k.three_ds) card.three_ds = k.three_ds;
+        const r = await veno('POST', '/api/v1/charges', { method: 'credit_card', amount: p.total, installments: inst, external_id: id,
+          description: 'Pedido ' + id, customer, card });
+        id = order.id = r.id; order.gatewayId = r.id;
+        if (r.requires_action && r.three_ds && r.three_ds.redirect_url)
+          return { code: 200, body: { id, status: 'pending', live: LIVE, total: p.total, redirect: r.three_ds.redirect_url } };
+        order.status = PAID.has(r.status) ? 'paid' : FAILED.has(r.status) ? 'failed' : 'pending';
+        if (order.status === 'failed') return { code: 402, body: { error: 'Pagamento recusado. Tente outro cartão ou use Pix.' } };
       }
     } catch (e) {
-      console.error('gateway:', e.status, e.message);
-      return { code: 502, body: { error: 'Não foi possível processar o pagamento agora. Tente novamente.' } };
+      console.error('veno:', e.status, e.message, JSON.stringify(e.detail || {}).slice(0, 300));
+      return { code: e.status === 400 || e.status === 422 ? 422 : 502,
+        body: { error: e.status === 400 || e.status === 422 ? 'Pagamento recusado. Confira os dados e tente novamente.' : 'Não foi possível processar o pagamento agora. Tente novamente.' } };
     }
   } else if (method === 'pix') {
     order.pix = { code: '00020126-MODO-TESTE-' + id + '-nenhum-pagamento-real', qr: null };
@@ -141,20 +146,18 @@ async function createOrder(b) {
   } else {
     order.status = 'paid'; // modo teste: aprova
   }
-  const all = loadOrders(); all[id] = order; saveOrders(all);
+  if (!process.env.VERCEL || !LIVE) { try { const all = loadOrders(); all[id] = order; saveOrders(all); } catch {} }
   return { code: 200, body: { id, status: order.status, live: LIVE, total: p.total, ...out } };
 }
 
+// ao vivo: consulta direto na Veno (sem depender de disco, que na Vercel é temporário)
 async function orderStatus(id) {
-  const all = loadOrders(); const o = all[id];
-  if (!o) return null;
-  if (LIVE && o.status === 'pending' && o.gatewayId) {
-    try {
-      const pay = await mp('GET', '/v1/payments/' + o.gatewayId);
-      if (pay.status === 'approved') { o.status = 'paid'; all[id] = o; saveOrders(all); }
-    } catch {}
+  if (LIVE && UUID.test(id)) {
+    try { const r = await veno('GET', '/api/v1/charges/' + id); return { id, status: PAID.has(r.status) ? 'paid' : FAILED.has(r.status) ? 'failed' : 'pending', total: r.amount }; }
+    catch (e) { return e.status === 404 ? null : { id, status: 'pending' }; }
   }
-  return { id: o.id, status: o.status, total: o.pricing.total, method: o.method, email: o.customer.email };
+  const o = loadOrders()[id];
+  return o ? { id: o.id, status: o.status, total: o.pricing.total, method: o.method, email: o.customer.email } : null;
 }
 
 // ---- rotas ----
@@ -195,7 +198,7 @@ export const handler = async (req, res) => {
     if (p === '/api/index') p = url.searchParams.get('p') || p; // rewrite da Vercel
 
     if (req.method === 'GET' && p === '/api/config')
-      return send(res, 200, { product: PRODUCT, coupon: COUPON, pixPct: PIX_PCT, live: LIVE, mpPublicKey: MP_PUBLIC, maxQty: MAX_QTY });
+      return send(res, 200, { product: PRODUCT, coupon: COUPON, pixPct: PIX_PCT, live: LIVE, venoKey: LIVE ? await publishableKey().catch(() => '') : '', maxQty: MAX_QTY });
     if (req.method === 'POST' && p === '/api/pricing') {
       const b = await readJson(req); const qty = Math.min(MAX_QTY, Math.max(1, parseInt(b.qty, 10) || 1));
       return send(res, 200, { pix: pricing(qty, 'pix'), card: pricing(qty, 'card') });
@@ -203,7 +206,7 @@ export const handler = async (req, res) => {
     if (req.method === 'POST' && p === '/api/order') {
       const r = await createOrder(await readJson(req)); return send(res, r.code, r.body);
     }
-    const m = p.match(/^\/api\/order\/([A-Z0-9]+)$/);
+    const m = p.match(/^\/api\/order\/([A-Za-z0-9-]+)$/);
     if (req.method === 'GET' && m) { const s = await orderStatus(m[1]); return s ? send(res, 200, s) : send(res, 404, { error: 'não encontrado' }); }
     // só no modo teste: simular pagamento do Pix
     const sim = p.match(/^\/api\/order\/([A-Z0-9]+)\/simulate-paid$/);
@@ -225,5 +228,5 @@ export const handler = async (req, res) => {
 };
 
 if (!process.env.VERCEL) {
-  http.createServer(handler).listen(PORT, () => console.log(`Loja em http://localhost:${PORT}  |  pagamentos: ${LIVE ? 'MERCADO PAGO (real)' : 'MODO TESTE (simulado)'}`));
+  http.createServer(handler).listen(PORT, () => console.log(`Loja em http://localhost:${PORT}  |  pagamentos: ${LIVE ? 'VENO PAYMENTS (real)' : 'MODO TESTE (simulado)'}`));
 }

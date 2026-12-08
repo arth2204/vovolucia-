@@ -5,13 +5,13 @@
 
 Modo teste é o padrão: nenhum pagamento real, Pix fictício e botão "simular pagamento".
 
-## Vender de verdade (Mercado Pago)
-Crie uma conta em mercadopago.com.br/developers, pegue as credenciais e rode:
+## Vender de verdade (Veno Payments)
+Crie uma chave em Dashboard > Integracoes > API Keys (beta.venopayments.com). Local: crie app/.env com VENO_API_KEY=veno_live_... (o .env nao vai pro GitHub). Na Vercel: Settings > Environment Variables > VENO_API_KEY.
 
-    $env:MP_ACCESS_TOKEN="APP_USR-..."; $env:MP_PUBLIC_KEY="APP_USR-..."; node server.mjs
+    node server.mjs
 
 Com isso o Pix gera QR Code real e o cartão é cobrado (o número do cartão vai direto ao
-Mercado Pago pelo navegador, nunca passa pelo seu servidor). Pedidos ficam em orders.json.
+Veno (veno.js, 3DS) pelo navegador, nunca passa pelo seu servidor). Pedidos ficam em orders.json.
 
 ## Preço / cupom / desconto Pix
 Edite o topo de server.mjs (PRODUCT, COUPON, PIX_PCT).
