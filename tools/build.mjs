@@ -44,5 +44,8 @@ import_reviews: {
 }
 // botão de compra: "Comprar agora"
 h = h.split("Adicionar ao carrinho").join("Comprar agora");
+// preço: R$ 149,90 (de R$ 299,78 = 50% off; 12x de R$ 12,49)
+for (const [a, c] of [['29790','14990'],['297,90','149,90'],['297.90','149.90'],['"amount":297.9,','"amount":149.9,'],['\\"amount\\":297.9,','\\"amount\\":149.9,'],
+  ['</svg>1%','</svg>50%'],['R$ 24,83','R$ 12,49']]) h = h.split(a).join(c);
 fs.writeFileSync(f, h);
 console.log('antes', before, 'depois', h.length);

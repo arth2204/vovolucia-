@@ -18,7 +18,7 @@ const PRODUCT = {
   id: '67990875177022',
   title: 'Árvore de Natal da Vovó Lúcia 1,8m – Espiral com LED, Decoração Completa e Iluminação',
   variant: '1 Árvore Espiral + Enfeites Brinde',
-  price: 29790, // centavos
+  price: 14990, // centavos
   image: '/images/arvore-de-natal-da-vovo-lucia-18m-espiral-com-led-decoracao-completa-e-iluminacao-vovo-lucia-4565233_4.png',
 };
 const COUPON = { code: 'VOVO20', pct: 20 };
