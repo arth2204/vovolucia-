@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { signCtx, readCtx, clientInfo, metaPurchase, utmifyOrder } from './tracking.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 try { // .env local (não vai pro GitHub); na Vercel use Environment Variables
@@ -105,7 +106,9 @@ async function publishableKey() { if (!pubKey && LIVE) pubKey = (await veno('GET
 const PAID = new Set(['paid', 'captured']), FAILED = new Set(['denied', 'cancelled', 'expired']);
 const UUID = /^[0-9a-f-]{36}$/i;
 
-async function createOrder(b) {
+const TRACK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'src', 'sck'];
+
+async function createOrder(b, req) {
   const qty = Math.min(MAX_QTY, Math.max(1, parseInt(b.qty, 10) || 1));
   const method = 'pix'; // só Pix (cartão desativado)
   const errs = validate(b);
@@ -128,8 +131,16 @@ async function createOrder(b) {
   if (LIVE) {
     try {
       if (method === 'pix') {
-        const r = await veno('POST', '/api/v1/pix', { amount: p.total, description: 'Pedido ' + id, external_id: id, payer: customer, products, ...track });
+        // contexto do cliente (assinado) volta no webhook de pagamento -> Purchase no Meta e pedido pago na Utmify
+        const ci = clientInfo(req);
+        const ctx = { ts: Date.now(), q: qty, v, ip: ci.ip, ua: ci.ua, fbp: str(U.fbp, 120), fbc: str(U.fbc, 200), fbclid: str(U.fbclid, 200),
+          url: ci.origin ? ci.origin + '/' : undefined, ...track };
+        const cb = /^https:\/\/[^/]*localhost/.test(ci.origin) || !ci.origin.startsWith('https://') ? {} : { callback_url: ci.origin + '/api/webhook/veno?c=' + signCtx(ctx, VENO_KEY) };
+        const r = await veno('POST', '/api/v1/pix', { amount: p.total, description: 'Pedido ' + id, external_id: id, payer: customer, products, ...cb, ...track });
         id = order.id = r.id; order.gatewayId = r.id;
+        // Utmify: venda pendente (Pix gerado)
+        await utmifyOrder({ id: r.id, status: 'waiting_payment', amount: p.total, createdAt: ctx.ts, customer: c, productId: PRODUCT.id + '-' + v,
+          productName: products[0].name, qty, ctx, ip: ci.ip }).then((x) => x.ok === false && console.error('utmify waiting:', x.status, x.body)).catch(() => {});
         order.pix = { code: r.pix_copy_paste || r.qr_code_image, qr: null };
         out = { pix: order.pix };
       } else {
@@ -158,6 +169,31 @@ async function createOrder(b) {
   }
   if (!process.env.VERCEL || !LIVE) { try { const all = loadOrders(); all[id] = order; saveOrders(all); } catch {} }
   return { code: 200, body: { id, status: order.status, live: LIVE, total: p.total, ...out } };
+}
+
+// Webhook da Veno: pagamento confirmado -> Purchase (Meta CAPI) + pedido pago (Utmify)
+async function handleVenoWebhook(body, ctxToken) {
+  const d = (body && body.data) || {};
+  const id = String(d.id || '');
+  if (!LIVE || !UUID.test(id)) return { ignored: 'sem id válido' };
+  let ch;
+  try { ch = await veno('GET', '/api/v1/charges/' + id); } catch { return { ignored: 'não confirmou' }; }
+  if (!PAID.has(ch.status)) return { ignored: 'status ' + ch.status };   // só dispara quando está realmente pago
+  const ctx = readCtx(ctxToken, VENO_KEY) || {};
+  const pr = ch.payer || ch.customer || d.payer || {};
+  const customer = { name: pr.name || '', email: pr.email || '', phone: pr.phone || '', document: pr.document || '' };
+  const address = { city: pr.city || '', state: pr.state || '', zip_code: pr.zip_code || '' };
+  const v = offer(ctx.v), qty = ctx.q || 1, amount = ch.amount || d.amount;
+  const pid = PRODUCT.id + '-' + v;
+  const paidAt = ch.paid_at ? Date.parse(ch.paid_at) : Date.now();
+  const [meta, utm] = await Promise.all([
+    metaPurchase({ id, amount, customer, address, ctx, productId: pid, qty }),
+    utmifyOrder({ id, status: 'paid', amount, createdAt: ctx.ts, paidAt, customer, productId: pid,
+      productName: (v === 'int' ? 'Árvore menor Área Interna' : 'Árvore Natal Vovó Lúcia Área Externa') + (qty > 1 ? ' x' + qty : ''), qty, ctx }),
+  ]);
+  if (meta.ok === false) console.error('meta purchase:', meta.status, meta.body);
+  if (utm.ok === false) console.error('utmify paid:', utm.status, utm.body);
+  return { meta: meta.ok ?? meta.skipped, utmify: utm.ok ?? utm.skipped };
 }
 
 // ao vivo: consulta direto na Veno (sem depender de disco, que na Vercel é temporário)
@@ -214,7 +250,11 @@ export const handler = async (req, res) => {
       return send(res, 200, { pix: pricing(qty, 'pix', b.v), card: pricing(qty, 'card', b.v) });
     }
     if (req.method === 'POST' && p === '/api/order') {
-      const r = await createOrder(await readJson(req)); return send(res, r.code, r.body);
+      const r = await createOrder(await readJson(req), req); return send(res, r.code, r.body);
+    }
+    if (req.method === 'POST' && p === '/api/webhook/veno') {
+      const out = await handleVenoWebhook(await readJson(req), url.searchParams.get('c'));
+      return send(res, 200, { ok: true, ...out });
     }
     const m = p.match(/^\/api\/order\/([A-Za-z0-9-]+)$/);
     if (req.method === 'GET' && m) { const s = await orderStatus(m[1]); return s ? send(res, 200, s) : send(res, 404, { error: 'não encontrado' }); }

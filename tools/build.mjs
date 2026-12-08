@@ -51,7 +51,9 @@ for (const [a, c] of [['29790','14990'],['297,90','149,90'],['297.90','149.90'],
 h = h.split('Código de rastreio em até 2 dias úteis').join('Entrega em até 5 dias úteis');
 h = h.split('Você recebe o código de rastreio em até 2 dias úteis após a confirmação do pagamento. ').join('');
 h = h.split('leva de 3 a 7 dias úteis a partir da postagem').join('chega em até 5 dias úteis');
+// pixel antigo da loja (noscript) sai; entra o novo
+h = h.replace(/<noscript><img[^>]*facebook\.com\/tr[^>]*\/><\/noscript>/g, '').replace(/<!-- Meta Pixel Code -->[\s\S]*?<!-- End Meta Pixel Code -->/g, '');
 // tela fixa: sem zoom e sem rolagem lateral
-h = h.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">').replace('</head>', '<link rel="stylesheet" href="/lock-view.css"><script src="/lock-view.js"></script><script src="/offer-picker.js" defer></script><script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script><script src="/track.js"></script></head>');
+h = h.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">').replace('</head>', '<link rel="stylesheet" href="/lock-view.css"><script src="/lock-view.js"></script><script src="/offer-picker.js" defer></script><script src="/meta-pixel.js"></script><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2173751473282777&ev=PageView&noscript=1"/></noscript><script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script><script src="/track.js"></script></head>');
 fs.writeFileSync(f, h);
 console.log('antes', before, 'depois', h.length);

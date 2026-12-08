@@ -35,7 +35,19 @@
         { duration: 600, delay: 450, iterations: 2 });
     } catch (e) {}
   }
-  function checkout(form) { location.href = '/checkout?qty=' + qtyIn(form) + '&v=' + (window.getOffer ? window.getOffer() : 'ext') + (window.trackQuery ? window.trackQuery() : ''); }
+  var fired = false;
+  function checkout(form) {
+    var go = '/checkout?qty=' + qtyIn(form) + '&v=' + (window.getOffer ? window.getOffer() : 'ext') + (window.trackQuery ? window.trackQuery() : '');
+    // InitiateCheckout: UMA vez, só aqui (botão principal "Comprar agora")
+    if (!fired) {
+      fired = true;
+      try {
+        var prices = { ext: 14990, int: 9990 }, v = window.getOffer ? window.getOffer() : 'ext', n = qtyIn(form);
+        if (window.fbq) fbq('track', 'InitiateCheckout', { value: prices[v] * n / 100, currency: 'BRL', content_type: 'product', content_ids: ['67990875177022-' + v], num_items: n });
+      } catch (e) {}
+    }
+    setTimeout(function () { location.href = go; }, 250);
+  }
   function handleAdd(form) { if (isSticky(form)) goToMain(); else checkout(form); }
 
   // envio de formulário (inclui Enter)
