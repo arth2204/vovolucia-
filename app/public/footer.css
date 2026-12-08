@@ -93,3 +93,6 @@ footer #appBarFooter { margin-top: 0 !important; padding-top: 22px !important; p
 .stock b{font-weight:800}
 .stock-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#e53935;animation:stockpulse 1.2s infinite}
 @keyframes stockpulse{0%{box-shadow:0 0 0 0 rgba(229,57,53,.6)}100%{box-shadow:0 0 0 9px rgba(229,57,53,0)}}
+
+/* só Pix: sem cartão/parcelamento */
+.atualizacao-marcos,.security__payment,*:has(> .security__payment){display:none !important}

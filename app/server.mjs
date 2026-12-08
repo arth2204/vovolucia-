@@ -107,7 +107,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 async function createOrder(b) {
   const qty = Math.min(MAX_QTY, Math.max(1, parseInt(b.qty, 10) || 1));
-  const method = b.method === 'card' ? 'card' : 'pix';
+  const method = 'pix'; // só Pix (cartão desativado)
   const errs = validate(b);
   if (Object.keys(errs).length) return { code: 422, body: { errors: errs } };
   const v = offer(b.v);
