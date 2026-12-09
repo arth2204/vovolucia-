@@ -1,8 +1,8 @@
 // Escolha da oferta: Árvore Área Externa (R$ 149,90) ou Árvore 1 m Área Interna (R$ 99,90)
 (function () {
   var OFFERS = {
-    ext: { name: 'Árvore para Área Externa', sub: 'Tamanho completo 1,8m • resistente ao tempo', price: 14990, old: 29978, stock: 4 },
-    int: { name: 'Árvore 1 m – Área Interna', sub: 'Tamanho compacto 1 m • ideal para dentro de casa', price: 9990, old: 19980, stock: 4 }
+    ext: { name: 'Árvore para Área Externa', sub: 'Tamanho completo 1,8m • resistente ao tempo', price: 14990, old: 34860, stock: 4 },
+    int: { name: 'Árvore 1 m – Área Interna', sub: 'Tamanho compacto 1 m • ideal para dentro de casa', price: 9990, old: 23233, stock: 4 }
   };
   var cur = 'ext';
   var brl = function (c) { return 'R$ ' + (c / 100).toFixed(2).replace('.', ','); };
@@ -16,7 +16,7 @@
     var d = new Date(), left = 5;
     while (left > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) left--; }
     if (d.getMonth() !== 11 || d.getDate() > 23) return '';
-    return '🚚 <b>Chega antes do Natal:</b> pagando hoje, previsão até <b>' + d.getDate() + '/12</b>, frete grátis.';
+    return '🚚 <b>Chega antes do Natal:</b> entrega em até <b>5 dias úteis</b>, frete grátis.';
   }
 
   function apply() {

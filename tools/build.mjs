@@ -44,9 +44,9 @@ import_reviews: {
 }
 // botão de compra: "Comprar agora"
 h = h.split("Adicionar ao carrinho").join("Comprar agora");
-// preço: R$ 149,90 (de R$ 299,78 = 50% off; 12x de R$ 12,49)
+// preço: R$ 149,90 (de R$ 348,60 = 57% off; 12x de R$ 12,49)
 for (const [a, c] of [['29790','14990'],['297,90','149,90'],['297.90','149.90'],['"amount":297.9,','"amount":149.9,'],['\\"amount\\":297.9,','\\"amount\\":149.9,'],
-  ['</svg>1%','</svg>50%'],['R$ 24,83','R$ 12,49']]) h = h.split(a).join(c);
+  ['</svg>1%','</svg>57%'],['299,78','348,60'],['299.78','348.60'],['29978','34860'],['R$ 24,83','R$ 12,49']]) h = h.split(a).join(c);
 // entrega: 5 dias úteis
 h = h.split('Código de rastreio em até 2 dias úteis').join('Entrega em até 5 dias úteis');
 h = h.split('Você recebe o código de rastreio em até 2 dias úteis após a confirmação do pagamento. ').join('');
