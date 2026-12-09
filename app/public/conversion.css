@@ -1,0 +1,71 @@
+/* distrações que tiravam o visitante da página */
+#appBarHeader, .product-information__grid nav.breadcrumbs, .product-pix { display: none !important; }
+#md-sticky-atc select { display: none !important; }
+#md-sticky-atc form, #md-sticky-atc .wrapper > * , #md-sticky-atc product-form { width: 100%; }
+#md-sticky-atc .atc-btn { width: 100%; }
+.vl-sticky-price { width: 100%; text-align: center; font-size: 13.5px; color: #333; }
+.vl-sticky-price b { color: #0a8a48; font-size: 16px; }
+
+/* headline */
+.vl-hero h2 { font-size: 25px; line-height: 1.18; font-weight: 800; margin: 4px 0 6px; color: #2b1a12; letter-spacing: -.01em; }
+.vl-hero p { font-size: 14.5px; line-height: 1.4; margin: 0 0 10px; color: #5a4a42; }
+.vl-hero ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.vl-hero li { display: flex; align-items: center; gap: 6px; background: #fff6f1; border: 1px solid #f6d9c9; border-radius: 8px; padding: 7px 9px; font-size: 12.5px; font-weight: 600; margin: 0; }
+
+/* preço no Pix e previsão de entrega */
+.vl-pix { background: #ecfaf2; border: 1px solid #b9e6cd; border-radius: 10px; padding: 10px 12px; line-height: 1.3; }
+.vl-pix strong { display: block; font-size: 22px; color: #0a8a48; }
+.vl-pix small { font-size: 12px; color: #3d6a52; }
+.vl-eta { font-size: 13.5px; line-height: 1.35; }
+.vl-eta b { color: #0a8a48; }
+
+/* informações do produto */
+.vl-info { text-align: left; color: #2b1a12; margin-bottom: 22px; }
+.vl-info section { margin: 0 0 24px; }
+.vl-info h2 { font-size: 20px; font-weight: 800; margin: 0 0 12px; }
+.vl-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vl-cards > div { display: flex; flex-direction: column; gap: 4px; border: 1px solid #eee; border-radius: 10px; padding: 12px; background: #fff; }
+.vl-cards span { font-size: 22px; }
+.vl-cards b { font-size: 13.5px; line-height: 1.25; }
+.vl-cards small { font-size: 12px; line-height: 1.4; color: #6b5b53; }
+.vl-info table.vl-spec { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 0; }
+.vl-info .vl-spec th, .vl-info .vl-spec td { border: 0; border-bottom: 1px solid #eee; padding: 9px 8px; text-align: left; vertical-align: top; line-height: 1.35; }
+.vl-info .vl-spec th { width: 34%; font-weight: 700; background: #fff6f1; }
+.vl-info ul.vl-box { list-style: none; padding: 0; margin: 0; }
+.vl-info .vl-box li { padding: 10px 12px; border: 1px solid #eee; border-radius: 8px; margin: 0 0 6px; font-size: 14px; }
+.vl-info .vl-box li::before { content: "✔ "; color: #0a8a48; font-weight: 800; }
+.vl-info details { border-bottom: 1px solid #eee; }
+.vl-info summary { cursor: pointer; padding: 13px 2px; font-weight: 700; font-size: 14px; }
+.vl-info details p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.45; color: #5a4a42; }
+.vl-cta { width: 100%; border: 0; border-radius: 10px; background: #d86030; color: #fff; font-weight: 800; font-size: 16px; padding: 16px; cursor: pointer; }
+
+/* celular: encurtar o caminho até o botão de compra */
+@media (max-width: 749px) {
+  .vl-hero h2 { font-size: 22px; margin-top: 0; }
+  .vl-hero p { font-size: 13.5px; margin-bottom: 8px; }
+  .vl-hero ul { gap: 5px; }
+  .vl-hero li { padding: 4px 8px; font-size: 12px; }
+  .offer-picker { margin: 4px 0; gap: 7px; }
+  .offer-picker label { padding: 8px 10px; }
+  .offer-title { display: none; }
+  .vl-pix { padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .vl-pix strong { font-size: 18px; white-space: nowrap; }
+  .vl-pix small { text-align: right; line-height: 1.2; }
+  .stock { padding: 6px 10px; font-size: 13px; }
+  .vl-eta { font-size: 12.5px; }
+}
+
+/* ícones do cabeçalho que não levavam a lugar nenhum (menu, busca, conta, carrinho) */
+header-component header-drawer, header-component search-button, header-component header-actions { visibility: hidden !important; pointer-events: none; }
+
+/* barra de compra fixa: visível desde a primeira tela, some quando o botão principal está à vista */
+@media (max-width: 989px) {
+  #md-sticky-atc.vl-on { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+  #md-sticky-atc.vl-off { opacity: 0 !important; visibility: hidden !important; }
+}
+
+/* ficha técnica sem rolagem lateral */
+.vl-info table.vl-spec { display: table !important; table-layout: fixed; max-width: 100%; }
+.vl-info .vl-spec th, .vl-info .vl-spec td { white-space: normal !important; overflow-wrap: anywhere; min-width: 0 !important; }
+.vl-info table.vl-spec { width: 100% !important; min-width: 0 !important; }
+.vl-info .vl-spec tbody { width: 100%; }

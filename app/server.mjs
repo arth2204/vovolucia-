@@ -33,17 +33,15 @@ const OFFERS = {
   int: { variant: 'Árvore menor – Área Interna', price: 9990 },
 };
 const offer = (v) => OFFERS[v] ? v : 'ext';
-const COUPON = { code: 'VOVO20', pct: 20 };
 const PIX_PCT = 5;
 const MAX_QTY = 10;
 
 function pricing(qty, method, v) {
   const subtotal = OFFERS[offer(v)].price * qty;
-  const coupon = Math.round(subtotal * COUPON.pct / 100);
-  let total = subtotal - coupon;
+  let total = subtotal;
   const pix = method === 'pix' ? Math.round(total * PIX_PCT / 100) : 0;
   total -= pix;
-  return { subtotal, coupon, pix, shipping: 0, total };
+  return { subtotal, pix, shipping: 0, total };
 }
 
 // ---- util ----
@@ -247,7 +245,7 @@ export const handler = async (req, res) => {
     if (p === '/api/index') p = url.searchParams.get('p') || p; // rewrite da Vercel
 
     if (req.method === 'GET' && p === '/api/config')
-      return send(res, 200, { product: PRODUCT, coupon: COUPON, pixPct: PIX_PCT, offers: OFFERS, live: LIVE, venoKey: LIVE ? await publishableKey().catch(() => '') : '', maxQty: MAX_QTY });
+      return send(res, 200, { product: PRODUCT, pixPct: PIX_PCT, offers: OFFERS, live: LIVE, venoKey: LIVE ? await publishableKey().catch(() => '') : '', maxQty: MAX_QTY });
     if (req.method === 'POST' && p === '/api/pricing') {
       const b = await readJson(req); const qty = Math.min(MAX_QTY, Math.max(1, parseInt(b.qty, 10) || 1));
       return send(res, 200, { pix: pricing(qty, 'pix', b.v), card: pricing(qty, 'card', b.v) });

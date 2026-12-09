@@ -55,5 +55,20 @@ h = h.split('leva de 3 a 7 dias úteis a partir da postagem').join('chega em at�
 h = h.replace(/<noscript><img[^>]*facebook\.com\/tr[^>]*\/><\/noscript>/g, '').replace(/<!-- Meta Pixel Code -->[\s\S]*?<!-- End Meta Pixel Code -->/g, '');
 // tela fixa: sem zoom e sem rolagem lateral
 h = h.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">').replace('</head>', '<link rel="stylesheet" href="/lock-view.css"><script src="/lock-view.js"></script><script src="/offer-picker.js" defer></script><script src="/meta-pixel.js"></script><script src="/clarity.js"></script><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2173751473282777&ev=PageView&noscript=1"/></noscript><script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script><script src="/track.js"></script></head>');
+// conversão: headline no topo, informações/especificações antes das imagens, sorteio por último
+{
+  const dir = new URL('../app/', import.meta.url);
+  const hero = fs.readFileSync(new URL('vl-headline.html', dir), 'utf8');
+  const info = fs.readFileSync(new URL('vl-sections.html', dir), 'utf8');
+  const title = '<h3>Árvore de Natal da Vovó Lúcia 1,8m – Espiral com LED, Decoração Completa e Iluminação</h3>';
+  if (!h.includes(title)) console.log('AVISO: título não encontrado');
+  h = h.split(title).join(hero);
+  const raffle = '<p><img src="images/Sorteio_de_Natal_da_Vovo_Lucia_1.png" alt="Sorteio de Natal da Vovó Lúcia"></p>';
+  h = h.replace(/(<div class="rte product-description__content">)([\s\S]*?)(<\/div>)/g, (m, open, body, close) => {
+    if (!body.includes(raffle)) return m;
+    return open + info + body.replace(raffle, '') + raffle + close;
+  });
+  h = h.replace('</head>', '<link rel="stylesheet" href="/conversion.css"></head>');
+}
 fs.writeFileSync(f, h);
 console.log('antes', before, 'depois', h.length);

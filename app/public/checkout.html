@@ -25,7 +25,6 @@ header img{height:48px}
 .green{color:#0a9b52}
 .card{background:#fff;border:1.5px solid #cf5a3f;border-radius:6px;padding:20px 22px}
 .alert{background:#fcefe1;color:#7a1010;font-weight:700;font-size:13px;text-align:center;padding:10px;border-radius:6px;margin-bottom:14px}
-.coupon{color:#0a9b52;font-size:13px;margin-bottom:18px;display:flex;gap:6px;align-items:center}
 h2{margin:0;font-size:19px}
 .steprow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .steprow small{color:#888;font-size:12px}
@@ -74,7 +73,6 @@ h2{margin:0;font-size:19px}
   <div class="sumbox" id="sumBox">
     <div class="item"><img id="pImg" alt=""><div><div id="pTitle" style="font-weight:600"></div><div id="pVar" style="color:#777;font-size:12px"></div></div></div>
     <div class="row"><span>Subtotal</span><span id="rSub"></span></div>
-    <div class="row green"><span id="rCoupLabel"></span><span id="rCoup"></span></div>
     <div class="row green hide" id="rPixRow"><span>Desconto Pix</span><span id="rPix"></span></div>
     <div class="row"><span>Frete</span><span class="green">Grátis</span></div>
     <div class="row total"><span>Total</span><span id="rTotal"></span></div>
@@ -84,7 +82,6 @@ h2{margin:0;font-size:19px}
     <!-- PASSO 1 -->
     <form id="s1" novalidate>
       <div class="alert">🎄 Natal chegando: peça hoje e receba antes</div>
-      <div class="coupon">🎟 <span id="coupTxt"></span></div>
       <div class="steprow"><h2>Identificação</h2><small>Passo 1 de 3</small></div>
       <div class="sub">Rápido, fácil e seguro.</div>
       <div class="f" data-k="name"><input name="name" placeholder="Nome completo" autocomplete="name"><small></small></div>
@@ -196,7 +193,6 @@ h2{margin:0;font-size:19px}
     $('#qtyN').textContent = state.qty;
     $('#sumTotal').textContent = money(state.method === 'pix' || !$('#s3').classList.contains('hide') ? p.total : state.price.card.total);
     $('#rSub').textContent = money(p.subtotal);
-    $('#rCoup').textContent = '- ' + money(p.coupon);
     $('#rPixRow').classList.toggle('hide', !p.pix);
     $('#rPix').textContent = '- ' + money(p.pix);
     $('#rTotal').textContent = money(p.total);
@@ -360,8 +356,6 @@ h2{margin:0;font-size:19px}
   fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
     cfg = c;
     $('#pImg').src = c.product.image; $('#pTitle').textContent = c.product.title; $('#pVar').textContent = c.offers[state.v].variant;
-    $('#coupTxt').textContent = 'Cupom ' + c.coupon.code + ' adicionado';
-    $('#rCoupLabel').textContent = 'Cupom ' + c.coupon.code + ' (' + c.coupon.pct + '%)';
     $('#pixPct').textContent = c.pixPct;
     return refreshPricing();
   });
