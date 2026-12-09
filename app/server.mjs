@@ -30,7 +30,7 @@ const PRODUCT = {
 };
 const OFFERS = {
   ext: { variant: 'Árvore para Área Externa', price: 14990 },
-  int: { variant: 'Árvore menor – Área Interna', price: 9990 },
+  int: { variant: 'Árvore 1 m – Área Interna', price: 9990 },
 };
 const offer = (v) => OFFERS[v] ? v : 'ext';
 const PIX_PCT = 5;
@@ -120,7 +120,7 @@ async function createOrder(b, req) {
     customer: c, address: a, product: { id: PRODUCT.id, title: PRODUCT.title, offer: v, variant: OFFERS[v].variant } };
   const customer = { name: c.name, email: c.email, document: c.cpf, phone: c.phone, address: (a.street + ', ' + a.number).slice(0, 100),
     city: a.city, state: a.state.toUpperCase(), zip_code: digits(a.cep) };
-  const products = [{ external_ref: PRODUCT.id + '-' + v, name: ((v === 'int' ? 'Árvore menor Área Interna' : 'Árvore Natal Vovó Lúcia Área Externa') + (qty > 1 ? ' x' + qty : '')), price: p.total, quantity: 1 }];
+  const products = [{ external_ref: PRODUCT.id + '-' + v, name: ((v === 'int' ? 'Árvore 1 m Área Interna' : 'Árvore Natal Vovó Lúcia Área Externa') + (qty > 1 ? ' x' + qty : '')), price: p.total, quantity: 1 }];
   const U = b.utm && typeof b.utm === 'object' ? b.utm : {};
   const track = {};
   for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'src', 'sck']) if (U[k]) track[k] = str(U[k], 300);
@@ -184,7 +184,7 @@ async function onPaid(id, ctxToken) {
   const address = { city: pr.city || '', state: pr.state || '', zip_code: pr.zip_code || '' };
   const v = offer(ctx.v), qty = ctx.q || 1, amount = ch.amount;
   const pid = PRODUCT.id + '-' + v;
-  const pname = (v === 'int' ? 'Árvore menor Área Interna' : 'Árvore Natal Vovó Lúcia Área Externa') + (qty > 1 ? ' x' + qty : '');
+  const pname = (v === 'int' ? 'Árvore 1 m Área Interna' : 'Árvore Natal Vovó Lúcia Área Externa') + (qty > 1 ? ' x' + qty : '');
   const paidAt = ch.paid_at ? Date.parse(ch.paid_at) : Date.now();
   const [meta, utm, trk] = await Promise.all([
     metaPurchase({ id, amount, customer, address, ctx, productId: pid, qty }),
