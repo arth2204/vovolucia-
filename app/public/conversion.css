@@ -69,3 +69,8 @@ header-component header-drawer, header-component search-button, header-component
 .vl-info .vl-spec th, .vl-info .vl-spec td { white-space: normal !important; overflow-wrap: anywhere; min-width: 0 !important; }
 .vl-info table.vl-spec { width: 100% !important; min-width: 0 !important; }
 .vl-info .vl-spec tbody { width: 100%; }
+
+/* sem a linha sob a logo, sem bloco do aplicativo no rodapé e sem "Carregar mais" nas avaliações */
+[id$="__divider_3Fjcnc"] { display: none !important; }
+#appBarFooter { display: none !important; }
+div:has(> button.tw-border-black.tw-px-6.tw-py-2) { display: none !important; }
